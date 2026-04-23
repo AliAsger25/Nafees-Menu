@@ -15,8 +15,13 @@ const protect = async (req, res, next) => {
       // Verify token
       const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret123');
 
-      // Get user from the token
-      req.user = await User.findById(decoded.id).select('-password');
+      // Check if it's the environment admin
+      if (decoded.id === 'env-admin') {
+        req.user = { _id: 'env-admin', username: process.env.ADMIN_USERNAME || 'admin' };
+      } else {
+        // Get user from the token
+        req.user = await User.findById(decoded.id).select('-password');
+      }
 
       next();
     } catch (error) {

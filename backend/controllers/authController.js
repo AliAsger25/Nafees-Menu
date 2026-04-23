@@ -7,6 +7,19 @@ const User = require('../models/User');
 const loginUser = async (req, res) => {
   const { username, password } = req.body;
 
+  // Check .env credentials
+  const envAdminUser = process.env.ADMIN_USERNAME || 'admin';
+  const envAdminPass = process.env.ADMIN_PASSWORD || 'admin123';
+
+  if (username === envAdminUser && password === envAdminPass) {
+    return res.json({
+      _id: 'env-admin',
+      username: envAdminUser,
+      token: generateToken('env-admin'),
+    });
+  }
+
+  // Fallback to DB check (optional, but keeping for compatibility)
   const user = await User.findOne({ username });
 
   if (user && (await user.matchPassword(password))) {
